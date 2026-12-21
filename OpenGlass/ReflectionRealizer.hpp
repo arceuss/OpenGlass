@@ -17,6 +17,8 @@ namespace OpenGlass
 	{
 		winrt::com_ptr<ID2D1Bitmap1> m_reflectionBitmap{ nullptr };
 		winrt::com_ptr<ID2D1SpriteBatch> m_spriteBatch{ nullptr };
+		UINT m_generation{};
+		bool m_noTexture{ false };
 
 		inline HRESULT LoadTexture(ID2D1DeviceContext* context);
 	public:
@@ -28,6 +30,7 @@ namespace OpenGlass
 		void Reset()
 		{
 			m_reflectionBitmap = nullptr;
+			m_noTexture = false;
 		}
 	};
 }

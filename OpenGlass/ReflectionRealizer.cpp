@@ -16,8 +16,21 @@ HRESULT CReflectionRealizer::LoadTexture(ID2D1DeviceContext* context)
 	)
 	{
 		LOG_HR_IF_MSG(HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND), !Shared::g_reflectionTexturePath.empty(), "invalid reflection texture path");
+		const auto style = Shared::g_reflectionStyle.load(std::memory_order_acquire);
+		if (style == Shared::ReflectionStyle::None)
+		{
+			m_noTexture = true;
+			return S_OK;
+		}
 		std::span<const UCHAR> textureBytes{};
-		RETURN_IF_FAILED(Util::GetResDataView(textureBytes, IDB_REFLECTION, wil::GetModuleInstanceHandle(), L"PNG"));
+		RETURN_IF_FAILED(
+			Util::GetResDataView(
+				textureBytes,
+				style == Shared::ReflectionStyle::WindowsVista ? IDB_REFLECTION_VISTA : IDB_REFLECTION,
+				wil::GetModuleInstanceHandle(),
+				L"PNG"
+			)
+		);
 
 		stream = { SHCreateMemStream(textureBytes.data(), static_cast<UINT>(textureBytes.size_bytes())), winrt::take_ownership_from_abi };
 	}
@@ -74,9 +87,24 @@ HRESULT CReflectionRealizer::Render(
 	const ReflectionContext& reflectionContext
 )
 {
+	const auto generation = Shared::g_reflectionGeneration.load(std::memory_order_acquire);
+	if (generation != m_generation)
+	{
+		Reset();
+		m_generation = generation;
+	}
+
 	if (!m_reflectionBitmap)
 	{
+		if (m_noTexture)
+		{
+			return S_OK;
+		}
 		RETURN_IF_FAILED(LoadTexture(context));
+		if (!m_reflectionBitmap)
+		{
+			return S_OK;
+		}
 	}
 	/*winrt::com_ptr<ID2D1DeviceContext3> contextForSpriteBatch{};
 	RETURN_IF_FAILED(context->QueryInterface(contextForSpriteBatch.put()));

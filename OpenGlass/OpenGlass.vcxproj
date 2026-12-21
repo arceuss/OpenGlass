@@ -157,6 +157,7 @@
     <Image Include="highlight.png" />
     <Image Include="highlight_vista.png" />
     <Image Include="reflection.png" />
+    <Image Include="reflection_vista.png" />
     <Image Include="sidehighlight.png" />
   </ItemGroup>
   <ItemGroup>

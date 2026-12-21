@@ -818,6 +818,12 @@ void GlassKernel::Update(GlassEngine::UpdateType type)
 		GlassEngine::GetStringFromRegistry(L"CustomThemeReflection", reflectionTexturePath);
 		PathUnquoteSpacesW(reflectionTexturePath);
 		Shared::g_reflectionTexturePath.assign(reflectionTexturePath);
+		Shared::g_hasCustomReflection.store(!Shared::g_reflectionTexturePath.empty(), std::memory_order_release);
+		Shared::g_reflectionStyle.store(
+			static_cast<Shared::ReflectionStyle>(std::clamp(GlassEngine::GetDwordFromRegistry(L"ReflectionStyle", 0), 0ul, 2ul)),
+			std::memory_order_release
+		);
+		Shared::g_reflectionGeneration.fetch_add(1, std::memory_order_release);
 	}
 	if (type & GlassEngine::UpdateType::Framework)
 	{

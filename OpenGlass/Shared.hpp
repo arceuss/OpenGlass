@@ -83,6 +83,18 @@ namespace OpenGlass::Shared
 	inline float g_reflectionParallaxIntensity{};
 	inline std::wstring g_reflectionTexturePath{};
 
+	// ReflectionStyle registry value: built-in reflection texture (or off) when CustomThemeReflection is unset.
+	enum class ReflectionStyle : UINT
+	{
+		Windows7,
+		WindowsVista,
+		None
+	};
+	inline std::atomic<ReflectionStyle> g_reflectionStyle{ ReflectionStyle::Windows7 };
+	inline std::atomic<bool> g_hasCustomReflection{ false };
+	// bumped on every theme update so render threads reload or drop their reflection bitmap safely on their own thread.
+	inline std::atomic<UINT> g_reflectionGeneration{};
+
 	inline std::wstring g_highlightTexturePath{};
 	inline std::wstring g_sideHighlightTexturePath{};
 

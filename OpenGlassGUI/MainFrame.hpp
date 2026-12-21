@@ -43,6 +43,7 @@ namespace OpenGlass
 		void UpdatePathWarningIcons();
 		void NotifySettingsChange(ChangeType type = ChangeType::Both);
 		void UpdateUIVisibility();
+		void UpdateReflectionControls();
 		void OnClose(wxCloseEvent& event);
 		[[nodiscard]] bool IsSystemSettingKey(const std::wstring& key) const;
 		[[nodiscard]] RegistryConfig* GetConfigForKey(const std::wstring& key) const;
@@ -88,6 +89,7 @@ namespace OpenGlass
 		// Theme Tab
 		wxCheckBox* m_chkCustomThemeAtlas{ nullptr };
 		wxFilePickerCtrl* m_fpCustomThemeAtlas{ nullptr };
+		wxChoice* m_chReflectionStyle{ nullptr };
 		wxCheckBox* m_chkCustomThemeReflection{ nullptr };
 		wxFilePickerCtrl* m_fpCustomThemeReflection{ nullptr };
 		wxSlider* m_slReflectionIntensity{ nullptr };

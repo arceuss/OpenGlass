@@ -33,6 +33,8 @@ IDB_SIDEHIGHLIGHT       PNG                     "sidehighlight.png"
 
 IDB_HIGHLIGHT_VISTA     PNG                     "highlight_vista.png"
 
+IDB_REFLECTION_VISTA    PNG                     "reflection_vista.png"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

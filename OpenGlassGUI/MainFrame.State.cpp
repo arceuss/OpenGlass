@@ -95,6 +95,7 @@ namespace OpenGlass
 		m_fpCustomThemeReflection->SetPath(reflection);
 		m_chkCustomThemeReflection->SetValue(!reflection.empty());
 		m_fpCustomThemeReflection->Enable(!reflection.empty());
+		m_chReflectionStyle->SetSelection(static_cast<int>(std::clamp<DWORD>(m_config->GetDword(L"ReflectionStyle", 0), 0, 2)));
 
 		auto syncSliderTooltip = [](wxSlider* slider) {
 			if (slider)
@@ -142,6 +143,7 @@ namespace OpenGlass
 			if (m_chkReflectionPolicyPeek) m_chkReflectionPolicyPeek->SetValue((refPolicy & (1 << 2)) != 0);
 			if (m_chkReflectionPolicySnap) m_chkReflectionPolicySnap->SetValue((refPolicy & (1 << 3)) != 0);
 		}
+		UpdateReflectionControls();
 		// Legacy (kept for reference):
 		// if (refPolicy == 0xFFFFFFFF)
 		// {
@@ -413,5 +415,55 @@ namespace OpenGlass
 
 		UpdateOptionStatusIcons();
 		UpdatePathWarningIcons();
+	}
+
+	void MainFrame::UpdateReflectionControls()
+	{
+		const bool useCustomImage = m_chkCustomThemeReflection && m_chkCustomThemeReflection->IsChecked();
+		if (m_fpCustomThemeReflection)
+		{
+			m_fpCustomThemeReflection->Enable(useCustomImage);
+		}
+		if (m_chReflectionStyle)
+		{
+			m_chReflectionStyle->Enable(!useCustomImage);
+		}
+
+		const bool reflectionEnabled = useCustomImage || !m_chReflectionStyle || m_chReflectionStyle->GetSelection() != 2;
+		if (m_slReflectionIntensity)
+		{
+			m_slReflectionIntensity->Enable(reflectionEnabled);
+		}
+		if (m_slReflectionParallax)
+		{
+			m_slReflectionParallax->Enable(reflectionEnabled);
+		}
+		if (m_chkReflectionPolicyTitlebar)
+		{
+			m_chkReflectionPolicyTitlebar->Enable(reflectionEnabled);
+		}
+		if (m_chkReflectionPolicyPeek)
+		{
+			m_chkReflectionPolicyPeek->Enable(reflectionEnabled);
+		}
+		if (m_chkReflectionPolicySnap)
+		{
+			m_chkReflectionPolicySnap->Enable(reflectionEnabled);
+		}
+
+		auto syncOpacityControl = [reflectionEnabled](wxChoice* ch, wxSlider* sl) {
+			if (ch)
+			{
+				ch->Enable(reflectionEnabled);
+			}
+			if (sl)
+			{
+				sl->Enable(reflectionEnabled && ch && ch->GetSelection() == 2);
+			}
+		};
+		syncOpacityControl(m_chModeReflectionOpacity, m_slReflectionOpacity);
+		syncOpacityControl(m_chModeReflectionOpacityInactive, m_slReflectionOpacityInactive);
+		syncOpacityControl(m_chModeReflectionOpacityMaximized, m_slReflectionOpacityMaximized);
+		syncOpacityControl(m_chModeReflectionOpacityInactiveMaximized, m_slReflectionOpacityInactiveMaximized);
 	}
 }

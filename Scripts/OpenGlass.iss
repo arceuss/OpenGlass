@@ -189,7 +189,7 @@ begin
     'ColorizationBaseTransparent', 'ColorizationBaseMaximized', 'ColorizationBaseOpaque',
     'ColorizationOpaqueBlendPriority',
     'ColorizationOpacity', 'ColorizationOpacityInactive', 'ColorizationOpacityMaximized', 'ColorizationOpacityInactiveMaximized',
-    'GlassType', 'GlassOverrideAccent', 'CustomThemeReflection',
+    'GlassType', 'GlassOverrideAccent', 'CustomThemeReflection', 'ReflectionStyle',
     'ColorizationGlassReflectionIntensity',
     'ColorizationGlassReflectionOpacity', 'ColorizationGlassReflectionOpacityInactive', 'ColorizationGlassReflectionOpacityMaximized', 'ColorizationGlassReflectionOpacityInactiveMaximized',
     'ColorizationGlassReflectionParallaxIntensity', 'ColorizationGlassReflectionPolicy',

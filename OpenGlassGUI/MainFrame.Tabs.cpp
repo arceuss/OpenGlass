@@ -274,6 +274,16 @@ namespace OpenGlass
 		// Reflection Group
 		wxStaticBoxSizer* reflectionGroup = new wxStaticBoxSizer(wxVERTICAL, panel, L"Reflection");
 
+		// Reflection Style
+		{
+			wxArrayString reflectionStyles;
+			reflectionStyles.Add(L"Windows 7");
+			reflectionStyles.Add(L"Windows Vista");
+			reflectionStyles.Add(L"None");
+			m_chReflectionStyle = new wxChoice(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, reflectionStyles);
+			AddProperty(panel, reflectionGroup, L"Reflection style:", m_chReflectionStyle, L"ReflectionStyle");
+		}
+
 		// Custom Reflection Row
 		{
 			wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);

@@ -509,10 +509,20 @@ HRESULT GlassRenderer::MyCDrawingContext_DrawGeometry(
 
 			if (reflection)
 			{
-				g_reflectionContext.opacity = fullOpacity ? 1.f : GlassKernel::GetAdjustedReflectionIntensity(active, maximized);
-				g_reflectionContext.worldTransform = matrix;
-				g_reflectionContext.viewport = &imageBrush->GetViewport();
-				g_renderFlag.set(RenderFlag_Reflection, true);
+				if (
+					Shared::g_reflectionStyle.load(std::memory_order_acquire) == Shared::ReflectionStyle::None &&
+					!Shared::g_hasCustomReflection.load(std::memory_order_acquire)
+				)
+				{
+					g_currentDeviceResources->m_reflectionRealizer.Reset();
+				}
+				else
+				{
+					g_reflectionContext.opacity = fullOpacity ? 1.f : GlassKernel::GetAdjustedReflectionIntensity(active, maximized);
+					g_reflectionContext.worldTransform = matrix;
+					g_reflectionContext.viewport = &imageBrush->GetViewport();
+					g_renderFlag.set(RenderFlag_Reflection, true);
+				}
 			}
 			else
 			{
@@ -935,7 +945,6 @@ void GlassRenderer::Update(GlassEngine::UpdateType type)
 
 		for (auto& [_, deviceResources] : g_deviceResources)
 		{
-			deviceResources.m_reflectionRealizer.Reset();
 			deviceResources.m_materialRealizer.Reset();
 		}
 	}

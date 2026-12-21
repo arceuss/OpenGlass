@@ -942,6 +942,7 @@ namespace OpenGlass
 				ApplyChoiceSlider(m_chModeReflectionOpacityInactiveMaximized, m_slReflectionOpacityInactiveMaximized, refOpacityInactiveMaximized, 0xFFFFFFFF, 0xFFFFFFFE, 50);
 				syncSliderTooltip(m_slReflectionOpacityInactiveMaximized);
 			}
+			UpdateReflectionControls();
 
 			DWORD colorOpacityActive = m_config->GetDword(L"ColorizationOpacity", 0xFFFFFFFE);
 			DWORD colorOpacityInactive = hasValue(L"ColorizationOpacityInactive")
@@ -1074,6 +1075,20 @@ namespace OpenGlass
 			UpdatePathWarningIcons();
 		});
 
+		m_chReflectionStyle->Bind(wxEVT_CHOICE, [this, updateDword, deleteValue]([[maybe_unused]] wxCommandEvent& e) {
+			int sel = e.GetSelection();
+			if (sel == 0)
+			{
+				deleteValue(L"ReflectionStyle");
+				NotifySettingsChange(ChangeType::Theme);
+			}
+			else
+			{
+				updateDword(L"ReflectionStyle", sel, ChangeType::Theme);
+			}
+			UpdateReflectionControls();
+		});
+
 		m_fpCustomThemeReflection->Bind(wxEVT_FILEPICKER_CHANGED, [this, updateString, ensureFilePath, restorePickerPath](wxFileDirPickerEvent& e) {
 			if (m_chkCustomThemeReflection->IsChecked())
 			{
@@ -1088,7 +1103,6 @@ namespace OpenGlass
 		});
 		m_chkCustomThemeReflection->Bind(wxEVT_CHECKBOX, [this, updateString, ensureFilePath, deleteValue]([[maybe_unused]] wxCommandEvent& e) {
 			bool checked = e.IsChecked();
-			m_fpCustomThemeReflection->Enable(checked);
 			if (!checked)
 			{
 				m_fpCustomThemeReflection->SetPath(wxEmptyString);
@@ -1101,17 +1115,19 @@ namespace OpenGlass
 				{
 					deleteValue(L"CustomThemeReflection");
 					NotifySettingsChange(ChangeType::Theme);
+					UpdateReflectionControls();
 					UpdatePathWarningIcons();
 					return;
 				}
 				if (!ensureFilePath(m_fpCustomThemeReflection->GetPath(), L"Reflection texture"))
 				{
 					m_chkCustomThemeReflection->SetValue(false);
-					m_fpCustomThemeReflection->Enable(false);
+					UpdateReflectionControls();
 					return;
 				}
 				updateString(L"CustomThemeReflection", m_fpCustomThemeReflection->GetPath().ToStdWstring(), ChangeType::Theme);
 			}
+			UpdateReflectionControls();
 			UpdatePathWarningIcons();
 		});
 
